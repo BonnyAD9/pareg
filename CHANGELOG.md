@@ -2,8 +2,14 @@
 
 ## future
 ### New features
-- Add option to set the flag value in the `FromArgs` derive macro.
-- Add option to specify assignment for argument in the `FromArgs` derive macro.
+- `FromArgs` derive macro.
+    - Add option to set the flag value.
+    - Add option to specify assignment for argument.
+    - Add option to parse sub arguments with `sub`.
+    - Add option to break on unknown argument instead of erroring with
+      `break_on_unknown`
+- Add new methods to `Pareg` and `ParegRef`: `undo1`, `next_sub_manual` and
+  `cur_sub_manual`.
 
 ## v0.14.0
 ### Breaking Changes

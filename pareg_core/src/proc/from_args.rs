@@ -34,6 +34,7 @@ struct FieldConfig {
     or: Vec<String>,
     bitflags: Option<ExprMatch>,
     assign: Option<String>,
+    sub: bool,
 }
 
 struct FromArgsConfig {
@@ -41,6 +42,7 @@ struct FromArgsConfig {
     end_match: Vec<TokenStream>,
     positional_guard: bool,
     no_rewrite: bool,
+    break_on_unknown: bool,
     check: Vec<(TokenStream, Option<TokenStream>)>,
     conflict: Vec<Vec<String>>,
     require: Vec<Vec<String>>,
@@ -298,13 +300,21 @@ fn catch_arms<'a>(
     fields: impl IntoIterator<Item = &'a FieldConfig> + Clone,
 ) {
     if cfg.positional_guard {
-        let els = quote! {
-            return args
-                .err_unknown_argument()
-                .hint(format!(
-                    "Use explicit option to specify {__v} as unnamed argument."
-                ))
-                .err();
+        let els = if cfg.break_on_unknown {
+            quote! {
+                args.undo1();
+                break;
+            }
+        } else {
+            quote! {
+                return args
+                    .err_unknown_argument()
+                    .hint(format!(
+                        "Use explicit option to specify {__v} as unnamed \
+                        argument."
+                    ))
+                    .err();
+            }
         };
         let assigns = assign_args(cfg, fields.clone(), &quote! { __v }, els);
         res.extend(quote! {
@@ -313,17 +323,31 @@ fn catch_arms<'a>(
     }
 
     if unnamed.is_empty() {
-        let els = quote! { return args.err_unknown_argument().err(); };
+        let els = if cfg.break_on_unknown {
+            quote! {
+                args.undo1();
+                break;
+            }
+        } else {
+            quote! { return args.err_unknown_argument().err(); }
+        };
         let assigns = assign_args(cfg, fields, &quote! { __v }, els);
         res.extend(quote! {
             __v => #assigns,
         });
     } else {
-        let els = quote! {
-            return args
-                .err_unknown_argument()
-                .hint("No more unnamed arguments were expected.")
-                .err();
+        let els = if cfg.break_on_unknown {
+            quote! {
+                args.undo1();
+                break;
+            }
+        } else {
+            quote! {
+                return args
+                    .err_unknown_argument()
+                    .hint("No more unnamed arguments were expected.")
+                    .err();
+            }
         };
         let assigns = assign_args(cfg, fields, &quote! { __v }, els);
         res.extend(quote! {
@@ -789,9 +813,17 @@ impl FieldConfig {
     ) -> TokenStream {
         let value = if cur {
             if let Some(w) = &self.with {
-                quote! { args.cur_manual(#w)? }
+                if self.sub {
+                    quote! { (#w)(args.cur_sub_manual())? }
+                } else {
+                    quote! { args.cur_manual(#w)? }
+                }
             } else {
-                quote! { args.cur_arg()? }
+                if self.sub {
+                    quote! { args.cur_sub()? }
+                } else {
+                    quote! { args.cur_arg()? }
+                }
             }
         } else if let Some(f) = &self.flag {
             if let Some(f) = f {
@@ -801,9 +833,17 @@ impl FieldConfig {
             }
         } else {
             if let Some(w) = &self.with {
-                quote! { args.next_manual(#w)? }
+                if self.sub {
+                    quote! { (#w)(args.next_sub_manual())? }
+                } else {
+                    quote! { args.next_manual(#w)? }
+                }
             } else {
-                quote! { args.next_arg()? }
+                if self.sub {
+                    quote! { args.next_sub()? }
+                } else {
+                    quote! { args.next_arg()? }
+                }
             }
         };
 
@@ -930,6 +970,7 @@ impl FieldConfig {
         let mut or = vec![];
         let mut bitflags = None;
         let mut assign = None;
+        let mut sub = false;
 
         for attr in field.attrs {
             if !attr.path().is_ident("from_args") {
@@ -950,6 +991,7 @@ impl FieldConfig {
                         "flag" => flag = Some(None),
                         "set" => set = true,
                         "assign" => assign = Some("=".into()),
+                        "sub" => sub = true,
                         _ => {
                             return Error::msg_span(
                                 n.span(),
@@ -1044,6 +1086,11 @@ impl FieldConfig {
             default = Some(None);
         }
 
+        if sub && flag.is_some() {
+            return Error::msg_span(span, "`sub` and `flag` is incompatible")
+                .err();
+        }
+
         Ok(Self {
             ident,
             typ,
@@ -1065,6 +1112,7 @@ impl FieldConfig {
             or,
             bitflags,
             assign,
+            sub,
         })
     }
 }
@@ -1079,6 +1127,7 @@ impl FromArgsConfig {
         let mut conflict = vec![];
         let mut require = vec![];
         let mut either = vec![];
+        let mut break_on_unknown = false;
 
         for attr in attrs {
             if !attr.path().is_ident("from_args") {
@@ -1090,6 +1139,7 @@ impl FromArgsConfig {
                     match a.to_string().as_str() {
                         "positional_guard" => positional_guard = true,
                         "no_rewrite" => no_rewrite = true,
+                        "break_on_unknown" => break_on_unknown = true,
                         o => {
                             return Error::msg_span(
                                 a.span(),
@@ -1177,6 +1227,7 @@ impl FromArgsConfig {
             conflict,
             require,
             either,
+            break_on_unknown,
         })
     }
 }

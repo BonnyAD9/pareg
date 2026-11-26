@@ -874,3 +874,58 @@ pub fn test_assign2() {
 
     assert_eq!(parsed.defines, vec!["NDEBUG"]);
 }
+
+#[test]
+pub fn test_sub_break_on_unknown() {
+    #[derive(Debug, FromArgs)]
+    #[from_args(break_on_unknown)]
+    struct SubArgs {
+        #[from_args(positional)]
+        path: String,
+        #[from_args("-f", flag)]
+        flag: bool,
+    }
+
+    #[derive(Debug, FromArgs)]
+    #[from_args(positional_guard)]
+    struct Args {
+        #[from_args("-v", flag)]
+        verbose: bool,
+        #[from_args(positional)]
+        file: String,
+        #[from_args("--sub", sub)]
+        sub: SubArgs,
+    }
+
+    let mut args = Pareg::new(vec!["hello", "-v", "--sub", "-f", "there"]);
+    let args: Args = args.next_sub().unwrap();
+
+    assert!(args.verbose);
+    assert_eq!(args.file, "hello");
+    assert!(args.sub.flag);
+    assert_eq!(args.sub.path, "there");
+
+    let mut args = Pareg::new(vec!["hello", "--sub", "-f", "there", "-v"]);
+    let args: Args = args.next_sub().unwrap();
+
+    assert!(args.verbose);
+    assert_eq!(args.file, "hello");
+    assert!(args.sub.flag);
+    assert_eq!(args.sub.path, "there");
+
+    let mut args = Pareg::new(vec!["--sub", "-f", "there", "hello"]);
+    let args: Args = args.next_sub().unwrap();
+
+    assert!(!args.verbose);
+    assert_eq!(args.file, "hello");
+    assert!(args.sub.flag);
+    assert_eq!(args.sub.path, "there");
+
+    let mut args = Pareg::new(vec!["--sub", "there", "hello"]);
+    let args: Args = args.next_sub().unwrap();
+
+    assert!(!args.verbose);
+    assert_eq!(args.file, "hello");
+    assert!(!args.sub.flag);
+    assert_eq!(args.sub.path, "there");
+}

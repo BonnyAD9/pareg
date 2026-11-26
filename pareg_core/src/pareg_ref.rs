@@ -133,6 +133,12 @@ impl<'a, S: ArgInto<'a>> ParegRef<'a, S> {
         self.jump(0);
     }
 
+    /// Undo reading the last argument. Does nothing if there is no argument to
+    /// undo.
+    pub fn undo1(&mut self) {
+        self.cur.set(self.cur.get().saturating_sub(1));
+    }
+
     /// Get the index of the next argument.
     #[inline]
     pub fn next_idx(&self) -> Option<usize> {
@@ -489,8 +495,18 @@ impl<'a, S: ArgInto<'a>> ParegRef<'a, S> {
     /// Leave the parsing of the current and following arguments to the
     /// `FromArgs` implementation of `T`.
     pub fn cur_sub<T: FromArgs<'a>>(&mut self) -> Result<T> {
-        self.cur.set(self.cur.get().saturating_sub(1));
-        self.next_sub()
+        T::parse_args(self.cur_sub_manual())
+    }
+
+    /// Get reference to ParegRef to parse sub arguments from next argument.
+    pub fn next_sub_manual(&mut self) -> &mut Self {
+        self
+    }
+
+    /// Get reference to ParegRef to parse sub arguments from current argument.
+    pub fn cur_sub_manual(&mut self) -> &mut Self {
+        self.undo1();
+        self
     }
 
     /// Check that the next argument has the given prefix and parse the

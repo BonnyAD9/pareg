@@ -149,6 +149,15 @@ impl<S> Pareg<S> {
         self.inner().reset()
     }
 
+    /// Undo reading the last argument. Does nothing if there is no argument to
+    /// undo.
+    pub fn undo1<'a>(&'a mut self)
+    where
+        S: ArgInto<'a>,
+    {
+        self.inner().undo1();
+    }
+
     /// Get the last returned argument.
     #[inline]
     pub fn cur<'a>(&'a self) -> Option<&'a S>
@@ -985,6 +994,24 @@ impl<S> Pareg<S> {
         S: ArgInto<'a>,
     {
         self.inner().cur_sub()
+    }
+
+    /// Get ParegRef to parse sub arguments from next argument.
+    pub fn next_sub_manual<'a>(&'a mut self) -> ParegRef<'a, S>
+    where
+        S: ArgInto<'a>,
+    {
+        self.inner()
+    }
+
+    /// Get ParegRef to parse sub arguments from current argument.
+    pub fn cur_sub_manual<'a>(&'a mut self) -> ParegRef<'a, S>
+    where
+        S: ArgInto<'a>,
+    {
+        let mut i = self.inner();
+        i.undo1();
+        i
     }
 
     /// Check that the next argument has the given prefix and parse the suffix.

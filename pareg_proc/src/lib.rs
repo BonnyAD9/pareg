@@ -70,9 +70,10 @@ pub fn derive_from_arg(item: TokenStream) -> TokenStream {
 ///   to `true.into()` if the flag is present. When used with `collect`, the
 ///   type is expected to be collection of that type. When used with `option`
 ///   the field has to be option of that type. This will imply `default` if
-///   neither `option`, `collect` or `positional` is specified.
+///   neither `option`, `collect` or `positional` is specified. Incompatible
+///   with `sub`.
 /// - `flag = <expr>`: Acts the same as `flag` except that it sets the value of
-///   the field to the given expression.
+///   the field to the given expression. Incompatible with `sub`.
 /// - `positional`: Specifies that this argument may be set by any unknown
 ///   argument. Positional arguments are filled in the order that they are
 ///   present in the source code. Positional arguments can also have names
@@ -148,6 +149,15 @@ pub fn derive_from_arg(item: TokenStream) -> TokenStream {
 /// - `with = <expr>`: Parse the argument with the given function. `<expr>` may
 ///   be anything that is callable with the signature (it doesn't have to be
 ///   generic in any way):
+/// ```ignore
+/// fn foo<'a, T: 'a>(arg: &'a str) -> Result<T, ArgError>;
+/// ```
+///   If used with `sub`, the argument is `&mut ParegRef`:
+/// ```ignore
+/// fn foo<'a, T, S: ArgInto<'a>>(
+///     args: &mut ParegRef<'a, S>
+/// ) -> Result<T, ArgError>;
+/// ```
 /// - `bitflags = match <default> { <pat> => <expr>, ... }`: Specifies that
 ///   this field can be used as bitfield. Each arm in the match specifies how
 ///   the argument is matched and what value will be or-assigned (`|=`) to the
@@ -155,9 +165,6 @@ pub fn derive_from_arg(item: TokenStream) -> TokenStream {
 ///   `<default>` before the or-assignment. If used with `collect` it will
 ///   affect the last item and `<default>` will be inserted if the collection
 ///   is empty.
-/// ```ignore
-/// fn foo<'a, T: 'a>(arg: &'a str) -> Result<T, ArgError>;
-/// ```
 /// - `or = [<fields>]`: Specify that if this field is not set, one of the
 ///   fields must be set. This will imply `default`.
 /// - `assign`: The value of the argument may be present as assignment. For
@@ -167,6 +174,8 @@ pub fn derive_from_arg(item: TokenStream) -> TokenStream {
 ///   string. It can also be empty string for example
 ///   `#[from_args("-D", assign = "")]` will accept `-DHELLO` as well as
 ///   `-D HELLO`.
+/// - `sub`: Parse as sub argument structure. Incompatible with `flag`. When
+///   used with `with`, the passed value is `&mut ParegRef` instead of `&str`.
 ///
 /// ## `#[from_args]` on the type
 /// - `match start { <arms> }`: custom match arms that will be before the arms
@@ -196,6 +205,9 @@ pub fn derive_from_arg(item: TokenStream) -> TokenStream {
 ///   error.
 /// - `either = [<fields>]`: Specifies that one of the given fields must be
 ///   set. If none of them is set, parsing will result in error.
+/// - `break_on_unknown`: Instead of producing error on unknown argument, break
+///   from the loop withotut consuming any more argument (the unknown argument
+///   is also unconsumed)
 ///
 /// # Example
 /// ```
