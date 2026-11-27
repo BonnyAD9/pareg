@@ -607,7 +607,8 @@ impl<'a, S: ArgInto<'a>> ParegRef<'a, S> {
     /// [`ParegRef::next_manual`] instead.
     #[inline(always)]
     pub fn map_err(&self, err: ArgError) -> ArgError {
-        let res = err.add_args(
+        #[allow(unused_mut)]
+        let mut res = err.add_args(
             self.args.iter().map(arg_to_string_lossy).collect(),
             self.cur.get().saturating_sub(1),
         );

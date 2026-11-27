@@ -11,6 +11,9 @@
 - Add new methods to `Pareg` and `ParegRef`: `undo1`, `next_sub_manual` and
   `cur_sub_manual`.
 
+### Fixes
+- Fix compilation with feature `short-errors`.
+
 ## v0.14.0
 ### Breaking Changes
 - `FromArgs` derive macro will now use `push` instead of `extend` on fields
