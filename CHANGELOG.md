@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## future
+## v0.14.1
 ### New features
 - `FromArgs` derive macro.
     - Add option to set the flag value.
