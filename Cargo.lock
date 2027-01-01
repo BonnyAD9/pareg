@@ -10,20 +10,11 @@ checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
 
 [[package]]
 name = "convert_case"
-version = "0.8.0"
+version = "0.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "baaaa0ecca5b51987b9423ccdc971514dd8b0bb7b4060b983d3664dad3f1f89f"
+checksum = "1af709f1f33454bf52eadfc8c78b3b9ef9cb26fb54d16dc9cd9a7299f899fd1b"
 dependencies = [
  "unicode-segmentation",
-]
-
-[[package]]
-name = "litrs"
-version = "0.5.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1e4cf394bcd88ba72eb3b2862e21ef6458b0e1586654e213b0176e667bb9d19e"
-dependencies = [
- "proc-macro2",
 ]
 
 [[package]]
@@ -43,9 +34,9 @@ checksum = "68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a"
 
 [[package]]
 name = "minlin"
-version = "0.5.2"
+version = "0.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0e372efa747ca635d7a5a8fb412ad2c355c6006ba57a205559f585e7eb4d68f4"
+checksum = "c1357a10f53c269560f57897e6ffeef24f1e0528975d216c96662f1a72e1431f"
 dependencies = [
  "place_macro",
 ]
@@ -79,29 +70,29 @@ dependencies = [
 
 [[package]]
 name = "place_macro"
-version = "1.1.0"
+version = "1.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7184a838ea957f4354ee4087632287e6422fae12206bf7375a7774a904cf503e"
+checksum = "c49a11602fa27bd1fa27cda8dd17e6c329444877859eef373bee9ddc5841e391"
 dependencies = [
  "place_macro_proc",
 ]
 
 [[package]]
 name = "place_macro_core"
-version = "1.1.0"
+version = "1.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "47bab9e5b5e3d59dcb49b5e8249a52127ac631980c35d20163c7b755abeec2d0"
+checksum = "d2534d97455e13da4b0bd5896b3db28fd65052e6d5228471400bc26248c69cda"
 dependencies = [
  "convert_case",
- "litrs 0.5.1",
+ "litrs",
  "proc-macro2",
 ]
 
 [[package]]
 name = "place_macro_proc"
-version = "1.1.0"
+version = "1.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b40c6f0f1f18e9ef6334fafeaf1579c88b4cfe2dda26215c1251f9af325dbf5c"
+checksum = "84facd9b5368f746b41f80748822910d0948edd6b9f6d3267c92c5be198f7207"
 dependencies = [
  "place_macro_core",
  "proc-macro2",
@@ -109,9 +100,9 @@ dependencies = [
 
 [[package]]
 name = "proc-macro2"
-version = "1.0.107"
+version = "1.0.113"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
+checksum = "00f528c9ee4b908f08eb962dc889d0131b4f10de6eecd9e83c18fbaee1bef229"
 dependencies = [
  "unicode-ident",
 ]
@@ -127,9 +118,9 @@ dependencies = [
 
 [[package]]
 name = "syn"
-version = "3.0.10"
+version = "3.0.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79"
+checksum = "6748d478e5cb88a3b8c8c10c8fc0923473780cb4dd5daab8a4218d868aa75347"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -138,9 +129,9 @@ dependencies = [
 
 [[package]]
 name = "termal"
-version = "5.3.0"
+version = "5.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3b4604415911a6d57f095a1211f83d00b64b52ccce15d7fe7225c494271e7bdf"
+checksum = "bc1f5702248a364cb86572725ef6021b1dc73d0956a52f63fb6e4e15f430a5ae"
 dependencies = [
  "termal_core",
  "termal_proc",
@@ -148,12 +139,12 @@ dependencies = [
 
 [[package]]
 name = "termal_core"
-version = "5.3.0"
+version = "5.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5deabda3e28b8cae8d5c7b1c9e70fa48f5c2b86ba14763783bcdc96aa93855d5"
+checksum = "94aeba0a487ab69309a7f117a105475b04ad85bd2f46982a8d0b7835dd8a1667"
 dependencies = [
  "base64",
- "litrs 1.1.0",
+ "litrs",
  "minlin",
  "place_macro",
  "proc-macro2",
@@ -162,31 +153,32 @@ dependencies = [
 
 [[package]]
 name = "termal_proc"
-version = "5.3.0"
+version = "5.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "719e5c9b3d042f452111ea4e15b16d80d3dc7084d81d3fbd14116c0f517f3855"
+checksum = "7bd20b105527d6c5105ae6a907bbe6185257e3c1d4fbc182029c914387a09939"
 dependencies = [
  "termal_core",
 ]
 
 [[package]]
 name = "thiserror"
-version = "2.0.21"
+version = "2.0.30"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e"
+checksum = "e72bd5725cd8a3a56d81a92de131c7ee547b4197a9936e3002faa58f2ab4fbf9"
 dependencies = [
  "thiserror-impl",
 ]
 
 [[package]]
 name = "thiserror-impl"
-version = "2.0.21"
+version = "2.0.30"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524"
+checksum = "8ae202eebd806adbad2b4f062a93543f8994f95f6fb710b3a6a57b4b1a3f6b38"
 dependencies = [
  "proc-macro2",
  "quote",
  "syn",
+ "unicode-ident",
 ]
 
 [[package]]
@@ -197,6 +189,6 @@ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 
 [[package]]
 name = "unicode-segmentation"
-version = "1.13.3"
+version = "1.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c6f5d3c3b1bf09027a88a6bc961fc00497d651009560b5463668dc81b0fa87a8"
+checksum = "8d309bcbf7a8c8c9b320728bfe9b8c49c0f177e26fd5bff47528db4cb7df8ddc"
