@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## v0.14.2
+- Update dependencies.
+
 ## v0.14.1
 ### New features
 - `FromArgs` derive macro.

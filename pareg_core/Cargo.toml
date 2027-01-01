@@ -1,10 +1,9 @@
 [package]
 name = "pareg_core"
-version = "0.14.1"
+version = "0.14.2"
 edition = "2024"
 license-file = "../LICENSE"
 description = "This library contains the implementation for the pareg library."
-homepage = "https://github.com/BonnyAD9/pareg"
 repository = "https://github.com/BonnyAD9/pareg"
 readme = "../README.md"
 

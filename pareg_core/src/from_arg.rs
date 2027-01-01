@@ -58,6 +58,7 @@ impl_all! { impl<'a> FromArg<'a>:
         fn from_arg(arg: &'a str) -> Result<Self> {
             Self::from_str(arg).map_err(|e| {
                 ArgError::failed_to_parse(
+                    #[allow(unreachable_code)]
                     e.to_string(), arg
                 )
             })
